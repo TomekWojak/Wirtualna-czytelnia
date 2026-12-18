@@ -14,13 +14,14 @@ import type {
 	ImportResult,
 	Note,
 	UserStatusResult,
+	ViewPrefsContextProps,
 } from "@/lib/types";
 import { UploadInfoContext } from "@/lib/UploadInfoContext";
 import { ViewPrefsContext } from "@/lib/ViewPrefsContext";
 import ChapterQuiz from "@/components/ChapterQuiz";
 import Image from "next/image";
 import Link from "next/link";
-
+import { leaveFocusMode } from "@/lib/helpers";
 import { useRouter } from "next/navigation";
 
 const FONT_FAMILY_VALUES: Record<string, string> = {
@@ -266,23 +267,23 @@ export default function BookView({
 	);
 	const [selectedSound, setSelectedSound] = useState(SOUND_OPTIONS[0]);
 	const [contentWidth, setContentWidth] = useState(100);
-	const [showFocusModeMessage, setShowFocusModeMessage] = useState(false);
+
 	const router = useRouter();
 
 	const isFocusModeActive =
 		!viewPrefsContext.viewPrefs.isHeaderVisible &&
 		!viewPrefsContext.viewPrefs.isReaderPanelVisible;
 
-	useEffect(() => {
-		if (!isFocusModeActive) return;
-		setShowFocusModeMessage(true);
+	// useEffect(() => {
+	// 	if (!isFocusModeActive) return;
+	// 	viewPrefsContext.setShowFocusModeMessage(true);
 
-		const timeout = setTimeout(() => {
-			setShowFocusModeMessage(false);
-		}, 4000);
+	// 	const timeout = setTimeout(() => {
+	// 		viewPrefsContext.setShowFocusModeMessage(false);
+	// 	}, 4000);
 
-		return () => clearTimeout(timeout);
-	}, [isFocusModeActive]);
+	// 	return () => clearTimeout(timeout);
+	// }, [isFocusModeActive, viewPrefsContext]);
 
 	useEffect(() => {
 		const prefs = getReaderPrefs();
@@ -307,7 +308,15 @@ export default function BookView({
 		);
 	}, []);
 
+	const timeoutId = useRef<ReturnType<typeof setTimeout> | null>(null);
+
 	const enterFocusMode = () => {
+		if (timeoutId.current) {
+			clearTimeout(timeoutId.current);
+		}
+
+		viewPrefsContext.setShowFocusModeMessage(true);
+
 		viewPrefsContext.setViewPrefs(() => {
 			localStorage.setItem(
 				"viewPrefs",
@@ -324,6 +333,11 @@ export default function BookView({
 				isReaderPanelVisible: false,
 			};
 		});
+
+		timeoutId.current = setTimeout(() => {
+			viewPrefsContext.setShowFocusModeMessage(false);
+			timeoutId.current = null;
+		}, 4000);
 	};
 
 	const handlePageChange = async (newIndex: number) => {
@@ -337,26 +351,6 @@ export default function BookView({
 
 	const toggleMenu = (menu: ReaderMenu) =>
 		setOpenMenu((prev) => (prev === menu ? null : menu));
-
-	const leaveFocusMode = () => {
-		setShowFocusModeMessage(false);
-
-		viewPrefsContext.setViewPrefs((prev) => {
-			localStorage.setItem(
-				"viewPrefs",
-				JSON.stringify({
-					...prev,
-					isHeaderVisible: true,
-					isReaderPanelVisible: true,
-				}),
-			);
-			return {
-				...prev,
-				isHeaderVisible: true,
-				isReaderPanelVisible: true,
-			};
-		});
-	};
 
 	const handleNotes = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
 		const target = e.target as HTMLElement;
@@ -699,7 +693,7 @@ export default function BookView({
 				/>
 			</div>
 			<div
-				onClick={leaveFocusMode}
+				onClick={() => leaveFocusMode(viewPrefsContext)}
 				className="relative w-full h-full overflow-hidden">
 				<div
 					ref={bookContainerRef}
@@ -1257,7 +1251,7 @@ export default function BookView({
 				</div>
 
 				<div
-					className={`absolute left-1/2 ${showFocusModeMessage ? "bottom-3" : "-bottom-100"} -translate-x-1/2 bg-panel/95 backdrop-blur-sm border border-accent/30 rounded-full p-3 flex items-center justify-center text-center transition-[bottom] duration-300 w-[80%] max-w-max`}>
+					className={`absolute left-1/2 ${viewPrefsContext.showFocusModeMessage ? "bottom-3" : "-bottom-100"} -translate-x-1/2 bg-panel/95 backdrop-blur-sm border border-accent/30 rounded-full p-3 flex items-center justify-center text-center transition-[bottom] duration-300 w-[80%] max-w-max`}>
 					<p className="text-mainTxt font-playfairDisplay">
 						Włączono tryb skupienia - kliknij gdziekolwiek aby go wyłączyć
 					</p>

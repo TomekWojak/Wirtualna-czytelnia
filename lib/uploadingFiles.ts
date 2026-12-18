@@ -41,6 +41,12 @@ export const handleImportedFile = async (
 			message: "Pomyślnie załadowano ebooka!",
 			id: results.id,
 		};
+	} else if (name.endsWith(".pdf") || name.endsWith(".mobi")) {
+		return {
+			success: false,
+			message:
+				"Funkcjonalność wgrywania innych plików niż epub jest w trakcie realizacji",
+		};
 	}
 	return { success: false, message: "Wystąpił nieoczekiwany problem" };
 };

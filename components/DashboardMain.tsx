@@ -1,7 +1,9 @@
 "use client";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ViewPrefsContext } from "@/lib/ViewPrefsContext";
+import { leaveFocusMode } from "@/lib/helpers";
 import { UserProfileContext } from "@/lib/UserProfileContext";
 import type { BookCounts, BookData } from "@/lib/types";
 
@@ -21,8 +23,13 @@ export default function DashboardMain({
 	const [books, setBooks] = useState(
 		lastAddedBooks.success ? lastAddedBooks.books : [],
 	);
+	const viewPrefsContext = useContext(ViewPrefsContext);
 	const readCount = bookCounts.success ? bookCounts.read : 0;
 	const favoritesCount = bookCounts.success ? bookCounts.favorites : 0;
+
+	useEffect(() => {
+		leaveFocusMode(viewPrefsContext);
+	}, []);
 
 	return (
 		<div className="space-y-6 container mx-auto">

@@ -1,10 +1,11 @@
 "use client";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { NoteWithBook } from "@/lib/types";
 import { supabaseClient } from "@/lib/supabase";
 import { UploadInfoContext } from "@/lib/UploadInfoContext";
-
+import { ViewPrefsContext } from "@/lib/ViewPrefsContext";
+import { leaveFocusMode } from "@/lib/helpers";
 type BookGroup = {
 	bookId: string;
 	title: string;
@@ -58,6 +59,11 @@ export default function NotesView({
 	const [notes, setNotes] = useState(initialNotes ?? []);
 	const [query, setQuery] = useState("");
 	const uploadInfoContext = useContext(UploadInfoContext);
+	const viewPrefsContext = useContext(ViewPrefsContext);
+
+	useEffect(() => {
+		leaveFocusMode(viewPrefsContext);
+	}, []);
 
 	const deleteNote = async (id: string) => {
 		const { error } = await supabaseClient.from("notes").delete().eq("id", id);

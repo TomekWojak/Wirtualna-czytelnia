@@ -1,6 +1,8 @@
 "use client";
 import type { BookData } from "@/lib/types";
 import { UploadInfoContext } from "@/lib/UploadInfoContext";
+import { ViewPrefsContext } from "@/lib/ViewPrefsContext";
+import { leaveFocusMode } from "@/lib/helpers";
 import { supabaseClient } from "@/lib/supabase";
 import { useContext, useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,7 +18,11 @@ export default function MyBooks({
 	const uploadInfoContext = useContext(UploadInfoContext);
 	const [books, setBooks] = useState(bookData.success ? bookData.books : []);
 
+	const viewPrefsContext = useContext(ViewPrefsContext);
+
 	useEffect(() => {
+		leaveFocusMode(viewPrefsContext);
+
 		if (!bookData.success) {
 			uploadInfoContext.setUploadingFileInfo(bookData);
 			return;

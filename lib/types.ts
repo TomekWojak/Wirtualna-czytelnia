@@ -65,12 +65,10 @@ export type QuizReview = {
 };
 
 export type QuizReviewResult =
-	| { success: true; review: QuizReview }
-	| { success: false; message: string };
+	{ success: true; review: QuizReview } | { success: false; message: string };
 
 export type UserStatusResult =
-	| { success: true; plan: string }
-	| { success: false; message: string };
+	{ success: true; plan: string } | { success: false; message: string };
 
 export type ModelChapterResults =
 	{ success: true; content: string } | { success: false; message: string };
@@ -92,6 +90,8 @@ export type ViewPrefsContextProps = {
 		isHeaderVisible: boolean;
 		isReaderPanelVisible: boolean;
 	};
+	setShowFocusModeMessage: React.Dispatch<React.SetStateAction<boolean>>;
+	showFocusModeMessage: boolean;
 };
 export type UploadInfoContextProps = {
 	setUploadingFileInfo: React.Dispatch<

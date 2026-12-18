@@ -17,6 +17,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
 		isHeaderVisible: true,
 		isReaderPanelVisible: true,
 	});
+	const [showFocusModeMessage, setShowFocusModeMessage] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
 	const importInputRef = useRef<HTMLInputElement>(null);
 	const [isDropboxOpen, setisDropboxOpen] = useState(false);
@@ -101,8 +102,13 @@ export default function Layout({ children }: LayoutProps<"/">) {
 	);
 	const uploadInfoValue = useMemo(() => ({ setUploadingFileInfo }), []);
 	const viewPrefsValue = useMemo(
-		() => ({ setViewPrefs, viewPrefs }),
-		[viewPrefs],
+		() => ({
+			setViewPrefs,
+			viewPrefs,
+			showFocusModeMessage,
+			setShowFocusModeMessage,
+		}),
+		[viewPrefs, showFocusModeMessage],
 	);
 
 	return (

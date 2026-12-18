@@ -6,8 +6,11 @@ import Image from "next/image";
 // } from "@/lib/formsConditions";
 import { supabaseClient } from "@/lib/supabase";
 import { UserProfileContext } from "@/lib/UserProfileContext";
+import { ViewPrefsContext } from "@/lib/ViewPrefsContext";
+import { leaveFocusMode } from "@/lib/helpers";
 import { useContext, useEffect, useRef, useState } from "react";
 export default function Profile() {
+	const viewPrefsContext = useContext(ViewPrefsContext);
 	const { setUserData, userData } = useContext(UserProfileContext);
 	const avatarInputRefs = useRef<HTMLInputElement>(null);
 	const [usernameValue, setUsernameValue] = useState("");
@@ -21,9 +24,7 @@ export default function Profile() {
 		bio: "",
 		avatar_url: null,
 	});
-	const [pendingAvatarUrl, setPendingAvatarUrl] = useState<string | null>(
-		null,
-	);
+	const [pendingAvatarUrl, setPendingAvatarUrl] = useState<string | null>(null);
 	const [userId, setUserId] = useState<string>("");
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -108,6 +109,8 @@ export default function Profile() {
 	};
 
 	useEffect(() => {
+		leaveFocusMode(viewPrefsContext);
+
 		const getData = async () => {
 			const {
 				data: { user },
@@ -138,7 +141,12 @@ export default function Profile() {
 			setTextareaValue(data.bio ?? "");
 			setUserData((prev) =>
 				prev
-					? { ...prev, name: data.name, bio: data.bio, avatar_url: data.avatar_url }
+					? {
+							...prev,
+							name: data.name,
+							bio: data.bio,
+							avatar_url: data.avatar_url,
+						}
 					: {
 							name: data.name,
 							bio: data.bio,
